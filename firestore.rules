@@ -1,0 +1,56 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null;
+    }
+
+    match /ulasan/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.name is string
+                    && request.resource.data.name.size() > 0
+                    && request.resource.data.name.size() <= 100
+                    && request.resource.data.role is string
+                    && request.resource.data.role.size() <= 120
+                    && request.resource.data.quote is string
+                    && request.resource.data.quote.size() > 0
+                    && request.resource.data.quote.size() <= 600;
+      allow update, delete: if isAdmin();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /gallery/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /prestasi/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /kegiatan/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /berita/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /pendukung/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
